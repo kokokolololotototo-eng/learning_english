@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Visual Dictionary: 100 Words</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', sans-serif;
+      background: #fefefe;
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+    header {
+      background-color: #a0e7e5;
+      padding: 20px;
+      text-align: center;
+    }
+    h1 {
+      margin: 0;
+      font-size: 2em;
+      color: #ff6f61;
+    }
+    .language-switch button {
+      margin: 5px;
+      padding: 8px 12px;
+      font-size: 1em;
+      border-radius: 8px;
+      border: none;
+      background-color: #ffd166;
+      cursor: pointer;
+    }
+    .menu {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin: 20px;
+    }
+    .menu button {
+      padding: 10px 20px;
+      font-size: 1.2em;
+      background-color: #06d6a0;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      color: white;
+    }
+    .section-title {
+      text-align: center;
+      font-size: 1.5em;
+      margin-top: 30px;
+      color: #118ab2;
+    }
+    .words {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      padding: 20px;
+    }
+    .card {
+      background-color: #fff8dc;
+      border: 2px solid #ffae00;
+      border-radius: 10px;
+      padding: 10px;
+      width: 150px;
+      text-align: center;
+      font-size: 1.1em;
+    }
+    #bot-section {
+      margin: 30px;
+      text-align: center;
+      background-color: #f0f8ff;
+      padding: 20px;
+      border-radius: 15px;
+    }
+    #bot-response {
+      margin-top: 10px;
+      font-style: italic;
+      background-color: #e0f7fa;
+      padding: 10px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="title">Visual Dictionary: 100 Words</h1>
+    <div class="language-switch">
+      <button onclick="setLanguage('english')">🇬🇧 English</button>
+      <button onclick="setLanguage('russian')">🇷🇺 Русский</button>
+      <button onclick="setLanguage('kazakh')">🇰🇿 Қазақша</button>
+    </div>
+  </header>
+
+  <div class="menu">
+    <button onclick="showDictionary()">📖 <span id="dict-label">Dictionary</span></button>
+    <button onclick="playGame()">🎮 <span id="play-label">Play</span></button>
+  </div>
+
+  <div id="dictionary"></div>
+
+  <div id="bot-section">
+    <h2>🦉 Owl Assistant</h2>
+    <input type="text" id="bot-input" placeholder="Ask the owl..." size="40"/>
+    <button onclick="askBot()">Ask</button>
+    <div id="bot-response"></div>
+  </div>
+
+  <script>
+    const apiKey = "";
+    let currentLanguage = 'english';
+
+    const ui = {
+      title: {
+        english: "Visual Dictionary: 100 Words",
+        russian: "Визуальный словарь: 100 слов",
+        kazakh: "Көрнекі сөздік: 100 сөз"
+      },
+      menu: {
+        dictionary: {
+          english: "Dictionary",
+          russian: "Словарь",
+          kazakh: "Сөздік"
+        },
+        play: {
+          english: "Play",
+          russian: "Поиграть",
+          kazakh: "Ойнау"
+        }
+      },
+      categories: {
+        animals: { english: "Animals", russian: "Животные", kazakh: "Жануарлар" },
+        food: { english: "Food", russian: "Еда", kazakh: "Тамақ" },
+        colors: { english: "Colors", russian: "Цвета", kazakh: "Түстер" },
+        school: { english: "School", russian: "Школа", kazakh: "Мектеп" },
+        nature: { english: "Nature", russian: "Природа", kazakh: "Табиғат" }
+      }
+    };
+
+    const words = {
+      animals: Array.from({length: 100}, (_, i) => ({
+        emoji: "🐾",
+        english: `Animal ${i+1}`,
+        russian: `Животное ${i+1}`,
+        kazakh: `Жануар ${i+1}`
+      })),
+      food: Array.from({length: 100}, (_, i) => ({
+        emoji: "🍎",
+        english: `Food ${i+1}`,
+        russian: `Еда ${i+1}`,
+        kazakh: `Тамақ ${i+1}`
+      })),
+      colors: Array.from({length: 100}, (_, i) => ({
+        emoji: "🎨",
+        english: `Color ${i+1}`,
+        russian: `Цвет ${i+1}`,
+        kazakh: `Түс ${i+1}`
+      })),
+      school: Array.from({length: 100}, (_, i) => ({
+        emoji: "📚",
+        english: `School ${i+1}`,
+        russian: `Школа ${i+1}`,
+        kazakh: `Мектеп ${i+1}`
+      })),
+      nature: Array.from({length: 100}, (_, i) => ({
+        emoji: "🌿",
+        english: `Nature ${i+1}`,
+        russian: `Природа ${i+1}`,
+        kazakh: `Табиғат ${i+1}`
+      }))
+    };
+
+    function setLanguage(lang) {
+      currentLanguage = lang;
+      document.getElementById("title").textContent = ui.title[lang];
+      document.getElementById("dict-label").textContent = ui.menu.dictionary[lang];
+      document.getElementById("play-label").textContent = ui.menu.play[lang];
+      showDictionary();
+    }
+
+    function showDictionary() {
+      const container = document.getElementById("dictionary");
+      container.innerHTML = "";
+      for (const category in words) {
+        const section = document.createElement("div");
+        section.innerHTML = `<div class='section-title'>${ui.categories[category][currentLanguage]}</div>`;
+        const wordList = document.createElement("div");
+        wordList.className = "words";
+        words[category].forEach(word => {
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `${word.emoji}<br>${word[currentLanguage]}`;
+          wordList.appendChild(card);
+        });
+        section.appendChild(wordList);
+        container.appendChild(section);
+      }
+    }
+
+    function playGame() {
+      const allWords = Object.values(words).flat();
+      const random = allWords[Math.floor(Math.random() * allWords.length)];
+      alert(`Translate this: ${random.emoji} → ${random.english}`);
+    }
+
+    async function askBot() {
+      const input = document.getElementById("bot-input").value;
+      const responseDiv = document.getElementById("bot-response");
+      responseDiv.textContent = "🦉 Thinking...";
+      const response = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model: "gpt-4",
+          messages: [{ role: "user", content: input }]
+        })
+      });
+      const data = await response.json();
+      responseDiv.textContent = data.choices[0].message.content;
+    }
+
+    setLanguage(currentLanguage);
+  </script>
+</body>
+</html>
